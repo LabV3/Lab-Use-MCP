@@ -1,0 +1,29 @@
+{
+  "name": "lab-use-mcp",
+  "version": "1.0.0",
+  "description": "High-Performance Native Computer Use MCP Server for Windows (C++ / Node.js)",
+  "main": "dist/index.js",
+  "bin": {
+    "lab-use-mcp": "./dist/index.js"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node20 --format=esm --outfile=../Release/index.js --external:./ax_native.node --external:../native/ax_native.node",
+    "start": "node ../Release/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "computer-use",
+    "windows",
+    "accessibility",
+    "automation",
+    "ui-automation"
+  ],
+  "author": "Lab-Use-MCP Team",
+  "license": "Apache-2.0",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0"
+  }
+}

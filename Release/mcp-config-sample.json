@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "Lab-Use-MCP": {
+      "command": "lab-use-mcp"
+    }
+  }
+}

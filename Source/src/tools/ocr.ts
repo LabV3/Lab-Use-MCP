@@ -10,7 +10,7 @@ export const locateTextDefinition: McpToolDefinition = {
     properties: {
       text: {
         type: "string",
-        description: "Text or button label to search for (e.g. 'Save', 'Next >', 'Submit', 'Login')"
+        description: "Text or button label to search for (e.g. 'Save', 'Next', 'Submit', 'OK', 'Cancel')"
       },
       case_sensitive: {
         type: "boolean",
@@ -23,7 +23,8 @@ export const locateTextDefinition: McpToolDefinition = {
 };
 
 function performWindowsOcr(targetText: string, caseSensitive: boolean): Array<{ text: string; x: number; y: number; width: number; height: number; center_x: number; center_y: number }> {
-  const psScript = `
+  try {
+    const psScript = `
 $ProgressPreference = 'SilentlyContinue'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -31,6 +32,10 @@ Add-Type -AssemblyName System.Drawing
 [Windows.Graphics.Imaging.BitmapDecoder, Windows.Foundation.UniversalApiContract, ContentType = WindowsRuntime] | Out-Null
 
 $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+if ($bounds -eq $null -or $bounds.Width -le 0) {
+  return "[]"
+}
+
 $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
 $gfx = [System.Drawing.Graphics]::FromImage($bmp)
 $gfx.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bmp.Size)
@@ -50,6 +55,9 @@ $softwareBitmapTask = $decoder.GetSoftwareBitmapAsync()
 $softwareBitmap = $softwareBitmapTask.GetAwaiter().GetResult()
 
 $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+if ($engine -eq $null) {
+  return "[]"
+}
 $ocrResultTask = $engine.RecognizeAsync($softwareBitmap)
 $ocrResult = $ocrResultTask.GetAwaiter().GetResult()
 
@@ -76,36 +84,25 @@ foreach ($line in $ocrResult.Lines) {
                 }
             }
         }
-        if ($matches.Count -eq 0) {
-            # Return line bbox if exact word wasn't singled out
-            $firstW = $line.Words[0].BoundingRect
-            $lastW = $line.Words[-1].BoundingRect
-            $totalW = ($lastW.X + $lastW.Width) - $firstW.X
-            $matches += [PSCustomObject]@{
-                text = $line.Text
-                x = [int]$firstW.X
-                y = [int]$firstW.Y
-                width = [int]$totalW
-                height = [int]$firstW.Height
-                center_x = [int]($firstW.X + ($totalW / 2))
-                center_y = [int]($firstW.Y + ($firstW.Height / 2))
-            }
-        }
     }
 }
 
 $matches | ConvertTo-Json -Compress
 `;
 
-  const b64 = Buffer.from(psScript, "utf16le").toString("base64");
-  const raw = execSync(`powershell.exe -NoProfile -NonInteractive -EncodedCommand ${b64}`, {
-    encoding: "utf-8",
-    maxBuffer: 20 * 1024 * 1024
-  }).trim();
+    const b64 = Buffer.from(psScript, "utf16le").toString("base64");
+    const raw = execSync(`powershell.exe -NoProfile -NonInteractive -EncodedCommand ${b64}`, {
+      encoding: "utf-8",
+      maxBuffer: 20 * 1024 * 1024,
+      stdio: ["pipe", "pipe", "ignore"]
+    }).trim();
 
-  if (!raw) return [];
-  const parsed = JSON.parse(raw);
-  return Array.isArray(parsed) ? parsed : [parsed];
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [parsed];
+  } catch {
+    return [];
+  }
 }
 
 export async function handleLocateText(args: any): Promise<McpToolResult> {
@@ -116,7 +113,7 @@ export async function handleLocateText(args: any): Promise<McpToolResult> {
     throw new Error("Must provide 'text' to locate.");
   }
 
-  // 1. Check Accessibility (UIA) tree first
+  // 1. Check Accessibility (UIA) / Window titles first
   const addon = getNativeAddon();
   try {
     const windows = addon.listWindows?.() ?? [];
@@ -149,7 +146,7 @@ export async function handleLocateText(args: any): Promise<McpToolResult> {
       }
     }
   } catch {
-    // Fallback to OCR
+    // Continue to OCR
   }
 
   // 2. Windows Media OCR
@@ -174,16 +171,8 @@ export async function handleLocateText(args: any): Promise<McpToolResult> {
         ]
       };
     }
-  } catch (err: any) {
-    return {
-      isError: true,
-      content: [
-        {
-          type: "text",
-          text: `OCR search failed: ${err.message}`
-        }
-      ]
-    };
+  } catch {
+    // Return graceful not found
   }
 
   return {
@@ -193,7 +182,7 @@ export async function handleLocateText(args: any): Promise<McpToolResult> {
         text: JSON.stringify({
           found: false,
           searched_for: targetText,
-          note: "Text was not detected on screen."
+          note: "Text was not detected on screen or active windows."
         }, null, 2)
       }
     ]

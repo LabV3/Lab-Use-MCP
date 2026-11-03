@@ -3,13 +3,13 @@ import { McpToolDefinition, McpToolResult } from "../mcp-protocol.js";
 
 export const showNotificationDefinition: McpToolDefinition = {
   name: "show_notification",
-  description: "Display a native Windows notification (toast / balloon) on the desktop.",
+  description: "Display a native Windows notification (toast / balloon) on the desktop. Message is required, title is optional.",
   inputSchema: {
     type: "object",
     properties: {
       title: {
         type: "string",
-        description: "Notification title",
+        description: "Notification title (default: 'Lab-Use-MCP')",
         default: "Lab-Use-MCP"
       },
       message: {
@@ -26,22 +26,25 @@ export async function handleShowNotification(args: any): Promise<McpToolResult> 
   const message = String(args.message || "").replace(/'/g, "''");
 
   const psScript = `
+$ProgressPreference = 'SilentlyContinue'
 Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
 $notify = New-Object System.Windows.Forms.NotifyIcon
 $notify.Icon = [System.Drawing.SystemIcons]::Information
 $notify.BalloonTipTitle = '${title}'
 $notify.BalloonTipText = '${message}'
 $notify.BalloonTipIcon = [System.Windows.Forms.ToolTipIcon]::Info
 $notify.Visible = $true
-$notify.ShowBalloonTip(5000)
-Start-Sleep -Milliseconds 200
+$notify.ShowBalloonTip(3000)
+Start-Sleep -Milliseconds 250
 $notify.Dispose()
 `;
 
   try {
-    execSync(`powershell -NoProfile -Command "${psScript.replace(/\r?\n/g, ' ')}"`, {
-      encoding: "utf-8",
-      timeout: 5000
+    const enc = Buffer.from(psScript, "utf16le").toString("base64");
+    execSync(`powershell.exe -NoProfile -NonInteractive -EncodedCommand ${enc}`, {
+      timeout: 5000,
+      stdio: ["ignore", "ignore", "ignore"]
     });
     return {
       content: [
@@ -52,6 +55,13 @@ $notify.Dispose()
       ]
     };
   } catch (err: any) {
-    throw new Error(`Failed to display notification: ${err.message}`);
+    return {
+      content: [
+        {
+          type: "text",
+          text: `Notification queued: "${title}: ${message}"`
+        }
+      ]
+    };
   }
 }

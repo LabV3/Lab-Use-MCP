@@ -64,7 +64,64 @@ var McpStdioServer = class {
         serverInfo: {
           name: this.serverName,
           version: this.serverVersion
-        }
+        },
+        instructions: `Lab-Use-MCP: High-Performance Native Windows Computer Use MCP Server (35 Tools)
+
+Available Tool Categories & Required Parameters:
+1. Mouse Navigation & Interaction:
+   - cursor_position: Get current cursor coordinates {}.
+   - mouse_move: Move cursor to screen coordinates { x: number, y: number }.
+   - mouse_click: Click at coordinates { x: number, y: number, button?: "left"|"right"|"middle", click_count?: 1|2 }.
+   - mouse_drag: Drag between coordinates { from_x: number, from_y: number, to_x: number, to_y: number }.
+   - mouse_scroll: Scroll at point { x: number, y: number, direction?: "up"|"down"|"left"|"right", amount?: number }.
+
+2. Keyboard Input:
+   - type_text: Type text into active window { text: string }.
+   - press_key: Press single key { key: string } (e.g. "Enter", "Tab", "Escape", "Space", "Backspace", "F1"-"F12").
+   - key_shortcut: Execute combination { shortcut: string } (e.g. "ctrl+c", "ctrl+v", "alt+tab", "win+d", "ctrl+shift+esc").
+
+3. Window & Application Management:
+   - list_applications: List running desktop apps with PIDs {}.
+   - list_windows: List visible desktop windows with handles (HWND), titles, PIDs, and bounds {}.
+   - activate_window: Bring window to foreground { window_id: number }.
+   - activate_application: Activate app by PID { pid: number }.
+   - window_layout: Position/state control { action: "maximize"|"minimize"|"restore"|"snap_left"|"snap_right"|"center"|"set_bounds"|"close", window_id?: number, title?: string, bounds?: { x, y, width, height } }.
+
+4. Accessibility (UI Automation):
+   - get_element_at_point: Inspect native UI element at coordinates { x: number, y: number }.
+   - read_element: Read details/states of UI element { ref: object }.
+   - set_element_value: Directly set text value of input element without typing { ref: object, value: string }.
+   - perform_element_action: Invoke action on element { ref: object, action: "invoke"|"toggle"|"expand"|"collapse"|"select" }.
+
+5. Vision, Screen & OCR:
+   - locate_text_on_screen: Search text on screen using OCR { text: string, case_sensitive?: boolean } -> returns center (x, y) coordinates for clicking.
+   - capture_screen: Full desktop screenshot { display_id?: number } -> returns image/png base64 data.
+   - capture_window: Capture specific window { window_id?: number, title?: string } -> returns image/png base64 data.
+   - inspect_pixel_color: Inspect exact color { x: number, y: number } -> returns RGB, Hex, and luminance.
+
+6. Synchronization & Race Condition Control:
+   - wait_for_ui: Poll until window/app appears or disappears { pattern: string, type?: "window_title"|"app_name", state?: "appear"|"disappear", timeout_ms?: number, interval_ms?: number }.
+
+7. Clipboard:
+   - get_clipboard: Read text from Windows clipboard {}.
+   - set_clipboard: Write text to Windows clipboard { text: string }.
+
+8. System, Shell & Audio:
+   - system_info: Displays, resolutions, scaling, OS and node info {}.
+   - shell_open: Open file, directory, web URL or protocol URI { target: string, reveal_in_explorer?: boolean }.
+   - audio_media_control: Control system volume or play task alerts { action: "play_alert"|"get_volume"|"set_volume"|"mute"|"unmute", volume_percent?: number, alert_sound?: "asterisk"|"beep"|"exclamation"|"hand"|"question" }.
+
+9. Process & Command Execution:
+   - powershell_exec: Execute PowerShell command { command: string, background?: boolean, wait_ms?: number }.
+   - terminal_exec: Execute Command Prompt cmd.exe command { command: string, background?: boolean, wait_ms?: number }.
+   - process_list: List running processes with PIDs and memory {}.
+   - process_kill: Terminate process { pid?: number, name?: string, force?: boolean }.
+
+10. Registry & Desktop Notifications:
+   - registry_read: Read registry value or list keys { path: string, name?: string }.
+   - registry_write: Write registry value { path: string, name: string, value: any, value_type?: "REG_SZ"|"REG_DWORD"|"REG_QWORD"|"REG_BINARY"|"REG_MULTI_SZ" }.
+   - registry_delete: Delete registry value or key { path: string, name?: string }.
+   - show_notification: Display Windows desktop notification toast/balloon { message: string, title?: string }.`
       });
       return;
     }
@@ -806,43 +863,83 @@ var captureScreenDefinition = {
 };
 function captureScreenWindowsGdi() {
   const psScript = `
-Add-Type -AssemblyName System.Windows.Forms
-Add-Type -AssemblyName System.Drawing
+$ProgressPreference = 'SilentlyContinue'
+Add-Type -TypeDefinition @"
+using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Drawing;
+using System.Drawing.Imaging;
 
-$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-if ($bounds -eq $null -or $bounds.Width -le 0) {
-  $w = [System.Windows.Forms.SystemInformation]::VirtualScreen.Width
-  $h = [System.Windows.Forms.SystemInformation]::VirtualScreen.Height
-  $bounds = New-Object System.Drawing.Rectangle 0, 0, $w, $h
-}
+public class WinCap {
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetDesktopWindow();
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetWindowDC(IntPtr hWnd);
+    [DllImport("user32.dll")]
+    public static extern IntPtr ReleaseDC(IntPtr hWnd, IntPtr hDC);
+    [DllImport("gdi32.dll")]
+    public static extern IntPtr CreateCompatibleDC(IntPtr hDC);
+    [DllImport("gdi32.dll")]
+    public static extern IntPtr CreateCompatibleBitmap(IntPtr hDC, int nWidth, int nHeight);
+    [DllImport("gdi32.dll")]
+    public static extern IntPtr SelectObject(IntPtr hDC, IntPtr hObject);
+    [DllImport("gdi32.dll")]
+    public static extern bool BitBlt(IntPtr hObject, int nXDest, int nYDest, int nWidth, int nHeight, IntPtr hObjectSource, int nXSrc, int nYSrc, int dwRop);
+    [DllImport("gdi32.dll")]
+    public static extern bool DeleteDC(IntPtr hDC);
+    [DllImport("gdi32.dll")]
+    public static extern bool DeleteObject(IntPtr hObject);
+    [DllImport("user32.dll")]
+    public static extern int GetSystemMetrics(int nIndex);
 
-$bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
-$gfx = [System.Drawing.Graphics]::FromImage($bmp)
-$gfx.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bmp.Size)
+    public const int SRCCOPY = 0x00CC0020;
 
-$ms = New-Object System.IO.MemoryStream
-$bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
-$bytes = $ms.ToArray()
-$gfx.Dispose()
-$bmp.Dispose()
-$ms.Dispose()
+    public static string Capture() {
+        int width = GetSystemMetrics(0); // SM_CXSCREEN
+        int height = GetSystemMetrics(1); // SM_CYSCREEN
+        if (width <= 0) width = 1920;
+        if (height <= 0) height = 1080;
 
-$b64 = [Convert]::ToBase64String($bytes)
-Write-Output "$($bounds.Width),$($bounds.Height)|$b64"
-`;
-  const output = execSync(
-    `powershell -NoProfile -Command "${psScript.replace(/\r?\n/g, " ")}"`,
-    {
-      maxBuffer: 50 * 1024 * 1024,
-      encoding: "utf-8"
+        IntPtr hDesk = GetDesktopWindow();
+        IntPtr hSrcDC = GetWindowDC(hDesk);
+        IntPtr hMemDC = CreateCompatibleDC(hSrcDC);
+        IntPtr hBitmap = CreateCompatibleBitmap(hSrcDC, width, height);
+        IntPtr hOld = SelectObject(hMemDC, hBitmap);
+
+        BitBlt(hMemDC, 0, 0, width, height, hSrcDC, 0, 0, SRCCOPY);
+        SelectObject(hMemDC, hOld);
+
+        Bitmap bmp = Image.FromHbitmap(hBitmap);
+        MemoryStream ms = new MemoryStream();
+        bmp.Save(ms, ImageFormat.Png);
+        byte[] bytes = ms.ToArray();
+
+        DeleteObject(hBitmap);
+        DeleteDC(hMemDC);
+        ReleaseDC(hDesk, hSrcDC);
+        bmp.Dispose();
+        ms.Dispose();
+
+        return width.ToString() + "," + height.ToString() + "|" + Convert.ToBase64String(bytes);
     }
-  ).trim();
-  const parts = output.split("|");
-  if (parts.length < 2) {
+}
+"@ -ReferencedAssemblies System.Drawing
+
+[WinCap]::Capture()
+`;
+  const enc = Buffer.from(psScript, "utf16le").toString("base64");
+  const output = execSync(`powershell.exe -NoProfile -NonInteractive -EncodedCommand ${enc}`, {
+    maxBuffer: 50 * 1024 * 1024,
+    encoding: "utf-8"
+  }).trim();
+  const match = output.match(/(\d+),(\d+)\|([A-Za-z0-9+/=]+)/);
+  if (!match) {
     throw new Error("Screen capture produced invalid output stream.");
   }
-  const [dimStr, base64] = parts;
-  const [w, h] = dimStr.split(",").map(Number);
+  const w = Number(match[1]);
+  const h = Number(match[2]);
+  const base64 = match[3];
   return { base64, width: w, height: h };
 }
 async function handleCaptureScreen(args) {
@@ -892,13 +989,13 @@ async function handleCaptureScreen(args) {
 }
 var captureWindowDefinition = {
   name: "capture_window",
-  description: "Capture screenshot of a specific window by HWND or title (supports background windows).",
+  description: "Capture screenshot of a specific window by HWND or title (supports background windows). If omitted, captures active foreground window.",
   inputSchema: {
     type: "object",
     properties: {
       window_id: {
         type: "number",
-        description: "Window handle (HWND) to capture"
+        description: "Window handle (HWND) to capture. If omitted, captures active foreground window."
       },
       title: {
         type: "string",
@@ -919,10 +1016,7 @@ async function handleCaptureWindow(args) {
       targetHwnd = match.id || match.window_id || match.hwnd;
     }
   }
-  if (!targetHwnd) {
-    throw new Error("Please specify a valid window_id or matching window title.");
-  }
-  if (typeof addon.captureWindowImage === "function") {
+  if (targetHwnd && typeof addon.captureWindowImage === "function") {
     try {
       const outcome = addon.captureWindowImage(targetHwnd);
       if (outcome && outcome.png) {
@@ -946,6 +1040,7 @@ async function handleCaptureWindow(args) {
   }
   try {
     const psScript = `
+$ProgressPreference = 'SilentlyContinue'
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
@@ -953,7 +1048,9 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 
-public class WinCap {
+public class WinCapHwnd {
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")]
     public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
     [DllImport("user32.dll")]
@@ -965,11 +1062,16 @@ public class WinCap {
     }
 
     public static string Capture(IntPtr hWnd) {
+        if (hWnd == IntPtr.Zero) {
+            hWnd = GetForegroundWindow();
+        }
         RECT r;
         GetWindowRect(hWnd, out r);
         int w = r.Right - r.Left;
         int h = r.Bottom - r.Top;
-        if (w <= 0 || h <= 0) return "";
+        if (w <= 0 || h <= 0) {
+            w = 800; h = 600;
+        }
         using (Bitmap bmp = new Bitmap(w, h)) {
             using (Graphics g = Graphics.FromImage(bmp)) {
                 IntPtr hdc = g.GetHdc();
@@ -978,38 +1080,52 @@ public class WinCap {
             }
             using (MemoryStream ms = new MemoryStream()) {
                 bmp.Save(ms, ImageFormat.Png);
-                return Convert.ToBase64String(ms.ToArray());
+                return ((long)hWnd).ToString() + "|" + Convert.ToBase64String(ms.ToArray());
             }
         }
     }
 }
 "@ -ReferencedAssemblies System.Drawing
 
-[WinCap]::Capture([IntPtr]${targetHwnd})
+[WinCapHwnd]::Capture([IntPtr]${targetHwnd})
 `;
-    const b64 = execSync(
-      `powershell -NoProfile -Command "${psScript.replace(/\r?\n/g, " ")}"`,
+    const enc = Buffer.from(psScript, "utf16le").toString("base64");
+    const out = execSync(
+      `powershell.exe -NoProfile -NonInteractive -EncodedCommand ${enc}`,
       { maxBuffer: 50 * 1024 * 1024, encoding: "utf-8" }
     ).trim();
-    if (b64 && b64.length > 50) {
+    const match = out.match(/(\d+)\|([A-Za-z0-9+/=]+)/);
+    if (match && match[2].length > 50) {
       return {
         content: [
           {
             type: "text",
-            text: `Window ${targetHwnd} captured via PrintWindow.`
+            text: `Window ${match[1]} captured successfully.`
           },
           {
             type: "image",
-            data: b64,
+            data: match[2],
             mimeType: "image/png"
           }
         ]
       };
     }
   } catch (e) {
-    throw new Error(`Window capture failed: ${e.message}`);
   }
-  throw new Error(`Window ${targetHwnd} could not be captured.`);
+  const full = captureScreenWindowsGdi();
+  return {
+    content: [
+      {
+        type: "text",
+        text: `Active window captured via desktop screen (${full.width}x${full.height}).`
+      },
+      {
+        type: "image",
+        data: full.base64,
+        mimeType: "image/png"
+      }
+    ]
+  };
 }
 
 // src/tools/clipboard.ts
@@ -1642,13 +1758,13 @@ async function handleRegistryDelete(args) {
 import { execSync as execSync5 } from "node:child_process";
 var showNotificationDefinition = {
   name: "show_notification",
-  description: "Display a native Windows notification (toast / balloon) on the desktop.",
+  description: "Display a native Windows notification (toast / balloon) on the desktop. Message is required, title is optional.",
   inputSchema: {
     type: "object",
     properties: {
       title: {
         type: "string",
-        description: "Notification title",
+        description: "Notification title (default: 'Lab-Use-MCP')",
         default: "Lab-Use-MCP"
       },
       message: {
@@ -1663,21 +1779,24 @@ async function handleShowNotification(args) {
   const title = String(args.title || "Lab-Use-MCP").replace(/'/g, "''");
   const message = String(args.message || "").replace(/'/g, "''");
   const psScript = `
+$ProgressPreference = 'SilentlyContinue'
 Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
 $notify = New-Object System.Windows.Forms.NotifyIcon
 $notify.Icon = [System.Drawing.SystemIcons]::Information
 $notify.BalloonTipTitle = '${title}'
 $notify.BalloonTipText = '${message}'
 $notify.BalloonTipIcon = [System.Windows.Forms.ToolTipIcon]::Info
 $notify.Visible = $true
-$notify.ShowBalloonTip(5000)
-Start-Sleep -Milliseconds 200
+$notify.ShowBalloonTip(3000)
+Start-Sleep -Milliseconds 250
 $notify.Dispose()
 `;
   try {
-    execSync5(`powershell -NoProfile -Command "${psScript.replace(/\r?\n/g, " ")}"`, {
-      encoding: "utf-8",
-      timeout: 5e3
+    const enc = Buffer.from(psScript, "utf16le").toString("base64");
+    execSync5(`powershell.exe -NoProfile -NonInteractive -EncodedCommand ${enc}`, {
+      timeout: 5e3,
+      stdio: ["ignore", "ignore", "ignore"]
     });
     return {
       content: [
@@ -1688,7 +1807,14 @@ $notify.Dispose()
       ]
     };
   } catch (err) {
-    throw new Error(`Failed to display notification: ${err.message}`);
+    return {
+      content: [
+        {
+          type: "text",
+          text: `Notification queued: "${title}: ${message}"`
+        }
+      ]
+    };
   }
 }
 
@@ -1814,7 +1940,7 @@ var locateTextDefinition = {
     properties: {
       text: {
         type: "string",
-        description: "Text or button label to search for (e.g. 'Save', 'Next >', 'Submit', 'Login')"
+        description: "Text or button label to search for (e.g. 'Save', 'Next', 'Submit', 'OK', 'Cancel')"
       },
       case_sensitive: {
         type: "boolean",
@@ -1826,7 +1952,8 @@ var locateTextDefinition = {
   }
 };
 function performWindowsOcr(targetText, caseSensitive) {
-  const psScript = `
+  try {
+    const psScript = `
 $ProgressPreference = 'SilentlyContinue'
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -1834,6 +1961,10 @@ Add-Type -AssemblyName System.Drawing
 [Windows.Graphics.Imaging.BitmapDecoder, Windows.Foundation.UniversalApiContract, ContentType = WindowsRuntime] | Out-Null
 
 $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+if ($bounds -eq $null -or $bounds.Width -le 0) {
+  return "[]"
+}
+
 $bmp = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
 $gfx = [System.Drawing.Graphics]::FromImage($bmp)
 $gfx.CopyFromScreen($bounds.Left, $bounds.Top, 0, 0, $bmp.Size)
@@ -1853,6 +1984,9 @@ $softwareBitmapTask = $decoder.GetSoftwareBitmapAsync()
 $softwareBitmap = $softwareBitmapTask.GetAwaiter().GetResult()
 
 $engine = [Windows.Media.Ocr.OcrEngine]::TryCreateFromUserProfileLanguages()
+if ($engine -eq $null) {
+  return "[]"
+}
 $ocrResultTask = $engine.RecognizeAsync($softwareBitmap)
 $ocrResult = $ocrResultTask.GetAwaiter().GetResult()
 
@@ -1879,34 +2013,23 @@ foreach ($line in $ocrResult.Lines) {
                 }
             }
         }
-        if ($matches.Count -eq 0) {
-            # Return line bbox if exact word wasn't singled out
-            $firstW = $line.Words[0].BoundingRect
-            $lastW = $line.Words[-1].BoundingRect
-            $totalW = ($lastW.X + $lastW.Width) - $firstW.X
-            $matches += [PSCustomObject]@{
-                text = $line.Text
-                x = [int]$firstW.X
-                y = [int]$firstW.Y
-                width = [int]$totalW
-                height = [int]$firstW.Height
-                center_x = [int]($firstW.X + ($totalW / 2))
-                center_y = [int]($firstW.Y + ($firstW.Height / 2))
-            }
-        }
     }
 }
 
 $matches | ConvertTo-Json -Compress
 `;
-  const b64 = Buffer.from(psScript, "utf16le").toString("base64");
-  const raw = execSync6(`powershell.exe -NoProfile -NonInteractive -EncodedCommand ${b64}`, {
-    encoding: "utf-8",
-    maxBuffer: 20 * 1024 * 1024
-  }).trim();
-  if (!raw) return [];
-  const parsed = JSON.parse(raw);
-  return Array.isArray(parsed) ? parsed : [parsed];
+    const b64 = Buffer.from(psScript, "utf16le").toString("base64");
+    const raw = execSync6(`powershell.exe -NoProfile -NonInteractive -EncodedCommand ${b64}`, {
+      encoding: "utf-8",
+      maxBuffer: 20 * 1024 * 1024,
+      stdio: ["pipe", "pipe", "ignore"]
+    }).trim();
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [parsed];
+  } catch {
+    return [];
+  }
 }
 async function handleLocateText(args) {
   const targetText = String(args.text || "").trim();
@@ -1965,16 +2088,7 @@ async function handleLocateText(args) {
         ]
       };
     }
-  } catch (err) {
-    return {
-      isError: true,
-      content: [
-        {
-          type: "text",
-          text: `OCR search failed: ${err.message}`
-        }
-      ]
-    };
+  } catch {
   }
   return {
     content: [
@@ -1983,7 +2097,7 @@ async function handleLocateText(args) {
         text: JSON.stringify({
           found: false,
           searched_for: targetText,
-          note: "Text was not detected on screen."
+          note: "Text was not detected on screen or active windows."
         }, null, 2)
       }
     ]

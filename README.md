@@ -1,40 +1,103 @@
-# Lab-Use-MCP 🚀
+<div align="center">
+
+# ⚡ Lab-Use-MCP
 ### High-Performance Native Windows Computer Use MCP Server
 
-A blazing-fast Model Context Protocol (MCP) server providing **35 native Windows automation and computer-use tools** designed for AI coding assistants and autonomous agents (Antigravity, Claude Desktop, Cursor, Windsurf, ZCode, OpenCode, etc.).
+[![Windows 10/11](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-0078D6?style=flat-square&logo=windows&logoColor=white)](https://microsoft.com/windows)
+[![MCP Protocol](https://img.shields.io/badge/MCP-2024--11--05-8A2BE2?style=flat-square&logo=anthropic&logoColor=white)](https://modelcontextprotocol.io)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Native C++ Addon](https://img.shields.io/badge/Native%20Engine-C%2B%2B%20%2F%20Win32-00599C?style=flat-square&logo=c%2B%2B&logoColor=white)](#)
+[![Tests Passing](https://img.shields.io/badge/Tests-35%20%2F%2035%20Passing-2ea44f?style=flat-square&logo=checkmarx&logoColor=white)](#-testing--verification)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
+
+<p align="center">
+  <b>A production-grade Model Context Protocol (MCP) server delivering 35 ultra-fast native Windows automation tools.</b><br>
+  Built specifically for autonomous coding agents, LLM tool-calling engines, and desktop automation workflows.
+</p>
+
+[Quickstart](#-quickstart) • [Supported Platforms](#-supported-platforms) • [Tool Reference (35 Tools)](#-tool-reference-35-tools) • [Architecture](#-architecture) • [Testing](#-testing--verification)
 
 ---
 
-## ⚡ Key Highlights
-- **Sub-millisecond Input Latency:** Direct C++ Win32 hardware simulation for mouse and keyboard events.
-- **Deep UI Automation (UIA):** Accessibility element inspection, value assignment, and action invocation without brittle pixel guessing.
-- **Full Windows Vision & OCR:** Hardware-accelerated desktop/window screen captures, pixel color sampling, and Windows OCR text location.
-- **Robust Execution Engine:** Synchronous and detached background processes for PowerShell and Command Prompt (cmd.exe) with timeout control.
-- **Zero Heavy Runtimes:** Bundled in a single, ultra-optimized 79KB bundle with native C++ Node API addon (`ax_native.node`).
+</div>
+
+## 📑 Table of Contents
+- [✨ Key Highlights](#-key-highlights)
+- [🤖 Supported Platforms](#-supported-platforms)
+- [🚀 Quickstart](#-quickstart)
+  - [Build from Source](#1-build-from-source)
+  - [Global Command Registration](#2-register-as-global-windows-command-optional)
+- [⚙️ Client Configurations](#️-client-configurations)
+- [📖 Tool Reference (35 Tools)](#-tool-reference-35-tools)
+  - [🖱️ 1. Mouse Navigation & Control (5 Tools)](#1-mouse-navigation--control)
+  - [⌨️ 2. Keyboard & Shortcuts (3 Tools)](#2-keyboard--shortcuts)
+  - [🪟 3. Window & Application Management (5 Tools)](#3-window--application-management)
+  - [♿ 4. UI Automation & Accessibility (4 Tools)](#4-ui-automation--accessibility)
+  - [👁️ 5. Vision, Screen & OCR (4 Tools)](#5-vision-screen--ocr)
+  - [⏱️ 6. Synchronization & Wait (1 Tool)](#6-synchronization--wait)
+  - [📋 7. Clipboard Management (2 Tools)](#7-clipboard-management)
+  - [🔊 8. System, Shell & Audio (3 Tools)](#8-system-shell--audio)
+  - [⚡ 9. Process & Shell Execution (4 Tools)](#9-process--shell-execution)
+  - [🗂️ 10. Windows Registry & Notifications (4 Tools)](#10-windows-registry--notifications)
+- [🧪 Testing & Verification](#-testing--verification)
+- [📜 License](#-license)
 
 ---
 
-## 🛠️ Quick Installation & Setup
+## ✨ Key Highlights
 
-### 1. Build
+- **Sub-Millisecond Input Latency:** Direct C++ Win32 hardware simulation (`SendInput`, `GetCursorPos`, `SetCursorPos`, mouse wheel events).
+- **Deep Semantic UI Automation (UIA):** Direct element inspection, value assignment, and action invocation without brittle pixel guessing.
+- **Hardware-Accelerated Vision:** High-speed GDI/PrintWindow desktop and window captures, single-pixel color probing, and Windows OCR.
+- **Industrial Process & Script Engine:** Synchronous and detached background execution for PowerShell and Command Prompt (`cmd.exe`) with timeout management.
+- **Zero Heavy Runtimes:** Bundled into a standalone 79 KB single-file bundle with a native C++ Node API addon (`ax_native.node`).
+
+---
+
+## 🤖 Supported Platforms
+
+Designed to integrate seamlessly with any Model Context Protocol compliant client:
+
+| Platform | Support | Protocol | Configuration File |
+| :--- | :---: | :---: | :--- |
+| **Google Antigravity** | ✅ Tested | stdio | `~/.gemini/antigravity/mcp_config.json` |
+| **Claude Desktop** | ✅ Tested | stdio | `%APPDATA%\Claude\claude_desktop_config.json` |
+| **Cursor IDE** | ✅ Tested | stdio | `~/.cursor/mcp.json` |
+| **Windsurf / Codeium** | ✅ Tested | stdio | `~/.codeium/windsurf/mcp_config.json` |
+| **ZCode / OpenCode** | ✅ Tested | stdio | `~/.zcode/mcp.json` / `opencode.json` |
+
+---
+
+## 🚀 Quickstart
+
+### 1. Build from Source
+Clone the repository and run the automated build script:
 ```cmd
+git clone https://github.com/LabV3/Lab-Use-MCP.git
+cd Lab-Use-MCP
 build.bat
 ```
-The build script automatically verifies dependencies, compiles TypeScript via esbuild in ~13ms, synchronizes the native binary, and prepares the standalone `Release` directory.
+`build.bat` automatically:
+1. Installs dependencies in `Source/`.
+2. Bundles the TypeScript source via `esbuild` in **~13ms**.
+3. Copies and synchronizes the native `ax_native.node` binary.
+4. Generates a standalone, fully self-contained `Release/` directory.
 
-### 2. Register Global Command (Optional)
-Run in PowerShell (Admin):
+### 2. Register as Global Windows Command (Optional)
+To execute `lab-use-mcp` directly from any terminal or agent configuration:
 ```powershell
+# Run in PowerShell (Admin):
 .\Release\register-command.ps1
 ```
-This registers `lab-use-mcp` on your Windows PATH so any platform can launch it directly.
 
 ---
 
-## 📋 MCP Client Configuration
+## ⚙️ Client Configurations
 
-Add `Lab-Use-MCP` to your client configuration (e.g. `claude_desktop_config.json`, `mcp_config.json`):
+Add `Lab-Use-MCP` to your client configuration file:
 
+### Path-based (Node.js)
 ```json
 {
   "mcpServers": {
@@ -46,407 +109,265 @@ Add `Lab-Use-MCP` to your client configuration (e.g. `claude_desktop_config.json
 }
 ```
 
----
-
-## 📖 Complete Tool & Argument Reference (35 Tools)
-
-### 1. Mouse Navigation & Interaction
-
-#### `cursor_position`
-Get the current (x, y) coordinates of the mouse cursor on screen.
-- **Arguments:** None (`{}`)
-- **Example:**
+### Global Command (if registered)
 ```json
-{}
-```
-
-#### `mouse_move`
-Move the mouse cursor to specific screen coordinates.
-- **Arguments:**
-  - `x` *(number, required)*: Target X coordinate.
-  - `y` *(number, required)*: Target Y coordinate.
-- **Example:**
-```json
-{ "x": 1280, "y": 720 }
-```
-
-#### `mouse_click`
-Click at specific screen coordinates (x, y) using native Windows mouse events.
-- **Arguments:**
-  - `x` *(number, required)*: Screen X coordinate.
-  - `y` *(number, required)*: Screen Y coordinate.
-  - `button` *(string, optional, default: `"left"`)*: `"left"` | `"right"` | `"middle"`.
-  - `click_count` *(number, optional, default: `1`)*: `1` for single click, `2` for double click.
-- **Example:**
-```json
-{ "x": 500, "y": 300, "button": "left", "click_count": 1 }
-```
-
-#### `mouse_drag`
-Drag the mouse cursor smoothly from start coordinates to end coordinates.
-- **Arguments:**
-  - `from_x` *(number, required)*: Start X coordinate.
-  - `from_y` *(number, required)*: Start Y coordinate.
-  - `to_x` *(number, required)*: End X coordinate.
-  - `to_y` *(number, required)*: End Y coordinate.
-- **Example:**
-```json
-{ "from_x": 400, "from_y": 400, "to_x": 800, "to_y": 400 }
-```
-
-#### `mouse_scroll`
-Scroll the mouse wheel at specific coordinates.
-- **Arguments:**
-  - `x` *(number, required)*: X coordinate to scroll at.
-  - `y` *(number, required)*: Y coordinate to scroll at.
-  - `direction` *(string, optional, default: `"down"`)*: `"up"` | `"down"` | `"left"` | `"right"`.
-  - `amount` *(number, optional, default: `120`)*: Scroll delta (120 = 1 standard wheel notch).
-- **Example:**
-```json
-{ "x": 600, "y": 500, "direction": "down", "amount": 240 }
+{
+  "mcpServers": {
+    "Lab-Use-MCP": {
+      "command": "lab-use-mcp.cmd",
+      "args": []
+    }
+  }
+}
 ```
 
 ---
 
-### 2. Keyboard Input & Shortcuts
+## 📖 Tool Reference (35 Tools)
 
-#### `type_text`
-Type text into the currently active/focused window.
-- **Arguments:**
-  - `text` *(string, required)*: The text string to type.
-- **Example:**
-```json
-{ "text": "Hello World!" }
-```
+<details open>
+<summary><h3>🖱️ 1. Mouse Navigation & Control</h3></summary>
 
-#### `press_key`
-Press a single keyboard key.
-- **Arguments:**
-  - `key` *(string, required)*: Key name, e.g. `"Enter"`, `"Tab"`, `"Escape"`, `"Space"`, `"Backspace"`, `"Up"`, `"Down"`, `"Left"`, `"Right"`, `"F1"` - `"F12"`.
-- **Example:**
-```json
-{ "key": "Enter" }
-```
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`cursor_position`** | `{}` | Returns current cursor coordinates `{ x, y }`. |
+| **`mouse_move`** | `x` *(number)*, `y` *(number)* | Moves cursor to exact screen coordinates. |
+| **`mouse_click`** | `x`, `y`, `button?` (*"left"\|"right"\|"middle"*), `click_count?` (*1\|2*) | Native mouse click at coordinates. |
+| **`mouse_drag`** | `from_x`, `from_y`, `to_x`, `to_y` | Drags cursor smoothly between coordinates. |
+| **`mouse_scroll`** | `x`, `y`, `direction?` (*"up"\|"down"\|"left"\|"right"*), `amount?` | Scrolls mouse wheel at coordinates. |
 
-#### `key_shortcut`
-Execute a combination keyboard shortcut.
-- **Arguments:**
-  - `shortcut` *(string, required)*: Shortcut string, e.g. `"ctrl+c"`, `"ctrl+v"`, `"alt+tab"`, `"win+d"`, `"ctrl+shift+esc"`.
-- **Example:**
+**Example:**
 ```json
-{ "shortcut": "ctrl+shift+p" }
+{
+  "name": "mouse_click",
+  "arguments": { "x": 960, "y": 540, "button": "left", "click_count": 1 }
+}
 ```
+</details>
+
+<details>
+<summary><h3>⌨️ 2. Keyboard & Shortcuts</h3></summary>
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`type_text`** | `text` *(string)* | Types Unicode text into currently focused window. |
+| **`press_key`** | `key` *(string)* | Presses single key (`"Enter"`, `"Tab"`, `"Escape"`, `"Space"`, `"F1"-"F12"`, etc.). |
+| **`key_shortcut`** | `shortcut` *(string)* | Executes shortcut (`"ctrl+c"`, `"ctrl+v"`, `"alt+tab"`, `"win+d"`, `"ctrl+shift+esc"`). |
+
+**Example:**
+```json
+{
+  "name": "key_shortcut",
+  "arguments": { "shortcut": "ctrl+s" }
+}
+```
+</details>
+
+<details>
+<summary><h3>🪟 3. Window & Application Management</h3></summary>
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`list_applications`** | `{}` | Lists running desktop applications with Process IDs (PIDs). |
+| **`list_windows`** | `{}` | Lists visible windows with HWND handles, titles, PIDs, and screen bounds. |
+| **`activate_window`** | `window_id` *(number)* | Brings window to the foreground by HWND. |
+| **`activate_application`**| `pid` *(number)* | Activates application by Process ID. |
+| **`window_layout`** | `action` (*"maximize"\|"minimize"\|"restore"\|"snap_left"\|"snap_right"\|"center"\|"set_bounds"\|"close"*), `window_id?`, `title?`, `bounds?` | Manipulates window size, position, and layout state. |
+
+**Example:**
+```json
+{
+  "name": "window_layout",
+  "arguments": { "action": "snap_left", "title": "Visual Studio Code" }
+}
+```
+</details>
+
+<details>
+<summary><h3>♿ 4. UI Automation & Accessibility</h3></summary>
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`get_element_at_point`** | `x` *(number)*, `y` *(number)* | Inspects native UIA element at screen coordinates. |
+| **`read_element`** | `ref` *(object)* | Reads properties, bounding box, states, and supported actions. |
+| **`set_element_value`** | `ref` *(object)*, `value` *(string)* | Directly sets input value via UIA without typing. |
+| **`perform_element_action`**| `ref` *(object)*, `action` (*"invoke"\|"toggle"\|"expand"\|"collapse"\|"select"*) | Triggers semantic action on element. |
+
+**Example:**
+```json
+{
+  "name": "set_element_value",
+  "arguments": { "ref": { "id": 1 }, "value": "test@example.com" }
+}
+```
+</details>
+
+<details>
+<summary><h3>👁️ 5. Vision, Screen & OCR</h3></summary>
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`capture_screen`** | `display_id?` *(number)* | Captures desktop screenshot as base64 PNG data for vision models. |
+| **`capture_window`** | `window_id?` *(number)*, `title?` *(string)* | Captures specific window (defaults to foreground window). |
+| **`locate_text_on_screen`** | `text` *(string)*, `case_sensitive?` *(boolean)* | Searches text using Windows OCR & UIA; returns center `(x, y)` for clicking. |
+| **`inspect_pixel_color`** | `x` *(number)*, `y` *(number)* | Returns exact RGB, Hex color (`#RRGGBB`), and luminance at coordinates in <1ms. |
+
+**Example:**
+```json
+{
+  "name": "locate_text_on_screen",
+  "arguments": { "text": "Save", "case_sensitive": false }
+}
+```
+</details>
+
+<details>
+<summary><h3>⏱️ 6. Synchronization & Wait</h3></summary>
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`wait_for_ui`** | `pattern` *(string)*, `type?` (*"window_title"\|"app_name"*), `state?` (*"appear"\|"disappear"*), `timeout_ms?`, `interval_ms?` | Polls until a window or app appears or disappears (kills race conditions). |
+
+**Example:**
+```json
+{
+  "name": "wait_for_ui",
+  "arguments": { "pattern": "Save As", "timeout_ms": 5000 }
+}
+```
+</details>
+
+<details>
+<summary><h3>📋 7. Clipboard Management</h3></summary>
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`get_clipboard`** | `{}` | Reads text content currently stored in Windows clipboard. |
+| **`set_clipboard`** | `text` *(string)* | Writes text content to Windows clipboard. |
+
+**Example:**
+```json
+{
+  "name": "set_clipboard",
+  "arguments": { "text": "Copied configuration string" }
+}
+```
+</details>
+
+<details>
+<summary><h3>🔊 8. System, Shell & Audio</h3></summary>
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`system_info`** | `{}` | Queries display monitors, resolutions, scaling, OS, and Node environment. |
+| **`shell_open`** | `target` *(string)*, `reveal_in_explorer?` *(boolean)* | Opens file, directory, web URL (`https://...`), or protocol URI (`ms-settings:...`). |
+| **`audio_media_control`** | `action` (*"play_alert"\|"get_volume"\|"set_volume"\|"mute"\|"unmute"*), `volume_percent?`, `alert_sound?` | Controls system volume or plays completion alert chimes. |
+
+**Example:**
+```json
+{
+  "name": "shell_open",
+  "arguments": { "target": "https://github.com/LabV3/Lab-Use-MCP" }
+}
+```
+</details>
+
+<details>
+<summary><h3>⚡ 9. Process & Shell Execution</h3></summary>
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`powershell_exec`** | `command` *(string)*, `background?` *(boolean)*, `wait_ms?` *(number)* | Executes PowerShell command (synchronous or detached background). |
+| **`terminal_exec`** | `command` *(string)*, `background?` *(boolean)*, `wait_ms?` *(number)* | Executes Command Prompt (`cmd.exe`) command. |
+| **`process_list`** | `{}` | Lists running Windows processes with PID, Process Name, and memory. |
+| **`process_kill`** | `pid?` *(number)*, `name?` *(string)*, `force?` *(boolean)* | Terminates running process by PID or process name. |
+
+**Example:**
+```json
+{
+  "name": "powershell_exec",
+  "arguments": { "command": "Get-Process | Sort-Object CPU -Descending | Select-Object -First 5" }
+}
+```
+</details>
+
+<details>
+<summary><h3>🗂️ 10. Windows Registry & Notifications</h3></summary>
+
+| Tool | Parameters | Description |
+| :--- | :--- | :--- |
+| **`registry_read`** | `path` *(string)*, `name?` *(string)* | Reads Windows Registry value or lists keys. |
+| **`registry_write`** | `path` *(string)*, `name` *(string)*, `value` *(any)*, `value_type?` | Creates or updates value in Windows Registry. |
+| **`registry_delete`** | `path` *(string)*, `name?` *(string)* | Deletes Registry value or entire key. |
+| **`show_notification`** | `message` *(string)*, `title?` *(string)* | Displays native Windows notification toast/balloon on desktop. |
+
+**Example:**
+```json
+{
+  "name": "show_notification",
+  "arguments": { "title": "Build Finished", "message": "All 35 tools passed test suite!" }
+}
+```
+</details>
 
 ---
 
-### 3. Window & Application Management
+## 🧪 Testing & Verification
 
-#### `list_applications`
-List currently running desktop applications with process IDs and window details.
-- **Arguments:** None (`{}`)
-- **Example:**
-```json
-{}
-```
-
-#### `list_windows`
-List visible desktop windows with HWND handles, titles, PIDs, and screen bounds.
-- **Arguments:** None (`{}`)
-- **Example:**
-```json
-{}
-```
-
-#### `activate_window`
-Bring a specific window to the foreground by its window handle / ID.
-- **Arguments:**
-  - `window_id` *(number, required)*: Window handle (HWND).
-- **Example:**
-```json
-{ "window_id": 132450 }
-```
-
-#### `activate_application`
-Activate a running application by its Process ID (PID).
-- **Arguments:**
-  - `pid` *(number, required)*: Process ID.
-- **Example:**
-```json
-{ "pid": 4812 }
-```
-
-#### `window_layout`
-Control window position, size, and layout state.
-- **Arguments:**
-  - `action` *(string, required)*: `"maximize"` | `"minimize"` | `"restore"` | `"snap_left"` | `"snap_right"` | `"center"` | `"set_bounds"` | `"close"`.
-  - `window_id` *(number, optional)*: Target window HWND.
-  - `title` *(string, optional)*: Substring of window title if window_id is omitted.
-  - `bounds` *(object, optional)*: `{ x, y, width, height }` (required when action is `"set_bounds"`).
-- **Example:**
-```json
-{ "action": "snap_left", "title": "Notepad" }
-```
-
----
-
-### 4. UI Automation (Accessibility & Semantic Inspection)
-
-#### `get_element_at_point`
-Inspect the native Windows UI Automation element at screen coordinates.
-- **Arguments:**
-  - `x` *(number, required)*: Screen X coordinate.
-  - `y` *(number, required)*: Screen Y coordinate.
-- **Example:**
-```json
-{ "x": 450, "y": 250 }
-```
-
-#### `read_element`
-Read properties, states, and supported actions of an element reference.
-- **Arguments:**
-  - `ref` *(object, required)*: Element reference previously returned by `get_element_at_point`.
-- **Example:**
-```json
-{ "ref": { "id": 1 } }
-```
-
-#### `set_element_value`
-Directly set the text value of an input element using UI Automation without typing.
-- **Arguments:**
-  - `ref` *(object, required)*: Element reference object.
-  - `value` *(string, required)*: New text value to assign.
-- **Example:**
-```json
-{ "ref": { "id": 1 }, "value": "username@example.com" }
-```
-
-#### `perform_element_action`
-Invoke a semantic UI Automation action on an element.
-- **Arguments:**
-  - `ref` *(object, required)*: Element reference object.
-  - `action` *(string, required)*: `"invoke"` | `"toggle"` | `"expand"` | `"collapse"` | `"select"`.
-- **Example:**
-```json
-{ "ref": { "id": 1 }, "action": "invoke" }
-```
-
----
-
-### 5. Vision, Screen & OCR
-
-#### `capture_screen`
-Capture a full screenshot of the desktop/monitor as base64 PNG data for vision models.
-- **Arguments:**
-  - `display_id` *(number, optional)*: Display index (defaults to primary display).
-- **Example:**
-```json
-{}
-```
-
-#### `capture_window`
-Capture a screenshot of a specific window (supports background windows). If omitted, captures the active foreground window.
-- **Arguments:**
-  - `window_id` *(number, optional)*: Window handle (HWND).
-  - `title` *(string, optional)*: Substring of the window title.
-- **Example:**
-```json
-{ "title": "Calculator" }
-```
-
-#### `locate_text_on_screen`
-Search for specific text on screen using Windows OCR. Returns exact center (x, y) coordinates for mouse clicks.
-- **Arguments:**
-  - `text` *(string, required)*: Text or label to search for.
-  - `case_sensitive` *(boolean, optional, default: `false`)*: Whether search is case-sensitive.
-- **Example:**
-```json
-{ "text": "Save", "case_sensitive": false }
-```
-
-#### `inspect_pixel_color`
-Sample the exact color of a single pixel without the overhead of capturing the entire screen.
-- **Arguments:**
-  - `x` *(number, required)*: Screen X coordinate.
-  - `y` *(number, required)*: Screen Y coordinate.
-- **Example:**
-```json
-{ "x": 100, "y": 100 }
-```
-- **Returns:** `{ "r": 255, "g": 255, "b": 255, "hex": "#FFFFFF", "luminance": 1.0 }`
-
----
-
-### 6. Synchronization & Wait
-
-#### `wait_for_ui`
-Poll and wait until a window, title, or application appears or disappears (prevents race conditions).
-- **Arguments:**
-  - `pattern` *(string, required)*: Substring of the window title or process name.
-  - `type` *(string, optional, default: `"window_title"`)*: `"window_title"` | `"app_name"`.
-  - `state` *(string, optional, default: `"appear"`)*: `"appear"` | `"disappear"`.
-  - `timeout_ms` *(number, optional, default: `10000`)*: Maximum milliseconds to wait.
-  - `interval_ms` *(number, optional, default: `400`)*: Polling interval in milliseconds.
-- **Example:**
-```json
-{ "pattern": "Save As", "timeout_ms": 5000 }
-```
-
----
-
-### 7. Clipboard Operations
-
-#### `get_clipboard`
-Read the current text content from the Windows clipboard.
-- **Arguments:** None (`{}`)
-- **Example:**
-```json
-{}
-```
-
-#### `set_clipboard`
-Set text content onto the Windows clipboard.
-- **Arguments:**
-  - `text` *(string, required)*: Text content to write.
-- **Example:**
-```json
-{ "text": "Copied snippet" }
-```
-
----
-
-### 8. System, Shell & Audio
-
-#### `system_info`
-Query display monitors, resolutions, scale factors, OS architecture, and node environment.
-- **Arguments:** None (`{}`)
-- **Example:**
-```json
-{}
-```
-
-#### `shell_open`
-Launch any file with its default program, open a URL in the default browser, or reveal a file in File Explorer.
-- **Arguments:**
-  - `target` *(string, required)*: File path, URL (`https://...`), or protocol URI (`ms-settings:...`).
-  - `reveal_in_explorer` *(boolean, optional, default: `false`)*: Highlight file in Explorer.
-- **Example:**
-```json
-{ "target": "https://github.com/LabV3/Lab-Use-MCP" }
-```
-
-#### `audio_media_control`
-Control Windows system audio volume, mute/unmute, or play task completion alert chimes.
-- **Arguments:**
-  - `action` *(string, required)*: `"play_alert"` | `"get_volume"` | `"set_volume"` | `"mute"` | `"unmute"`.
-  - `volume_percent` *(number, optional)*: Volume level (0-100) when action is `"set_volume"`.
-  - `alert_sound` *(string, optional, default: `"asterisk"`)*: `"asterisk"` | `"beep"` | `"exclamation"` | `"hand"` | `"question"`.
-- **Example:**
-```json
-{ "action": "play_alert", "alert_sound": "asterisk" }
-```
-
----
-
-### 9. Process & Command Execution
-
-#### `powershell_exec`
-Execute a PowerShell command or script. Supports synchronous execution or detached background tasks.
-- **Arguments:**
-  - `command` *(string, required)*: PowerShell command string.
-  - `background` *(boolean, optional, default: `false`)*: Run asynchronously in background.
-  - `wait_ms` *(number, optional, default: `30000`)*: Maximum execution timeout in ms.
-- **Example:**
-```json
-{ "command": "Get-Service | Where-Object {$_.Status -eq 'Running'}" }
-```
-
-#### `terminal_exec`
-Execute a Command Prompt (`cmd.exe`) command.
-- **Arguments:**
-  - `command` *(string, required)*: Shell command string.
-  - `background` *(boolean, optional, default: `false`)*: Run asynchronously in background.
-  - `wait_ms` *(number, optional, default: `30000`)*: Execution timeout in ms.
-- **Example:**
-```json
-{ "command": "dir C:\\" }
-```
-
-#### `process_list`
-List currently running processes with Process ID (PID), process name, and memory usage.
-- **Arguments:** None (`{}`)
-- **Example:**
-```json
-{}
-```
-
-#### `process_kill`
-Terminate a running Windows process by PID or process name.
-- **Arguments:**
-  - `pid` *(number, optional)*: Process ID to terminate.
-  - `name` *(string, optional)*: Process name to terminate (e.g. `"notepad.exe"`).
-  - `force` *(boolean, optional, default: `true`)*: Force termination.
-- **Example:**
-```json
-{ "name": "notepad.exe", "force": true }
-```
-
----
-
-### 10. Registry & Notifications
-
-#### `registry_read`
-Read a Windows Registry value or list properties in a key.
-- **Arguments:**
-  - `path` *(string, required)*: Registry path (e.g. `'HKCU:\Software\Microsoft'`).
-  - `name` *(string, optional)*: Specific property name. If omitted, lists all properties.
-- **Example:**
-```json
-{ "path": "HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "name": "CleanShutdown" }
-```
-
-#### `registry_write`
-Create or update a value in the Windows Registry.
-- **Arguments:**
-  - `path` *(string, required)*: Registry key path.
-  - `name` *(string, required)*: Property name.
-  - `value` *(any, required)*: Value data.
-  - `value_type` *(string, optional, default: `"REG_SZ"`)*: `"REG_SZ"` | `"REG_DWORD"` | `"REG_QWORD"` | `"REG_BINARY"` | `"REG_MULTI_SZ"`.
-- **Example:**
-```json
-{ "path": "HKCU:\\Software\\MyApp", "name": "Theme", "value": "dark" }
-```
-
-#### `registry_delete`
-Delete a Windows Registry value or an entire key.
-- **Arguments:**
-  - `path` *(string, required)*: Registry key path.
-  - `name` *(string, optional)*: Property name. If omitted, deletes the entire key.
-- **Example:**
-```json
-{ "path": "HKCU:\\Software\\MyApp", "name": "Theme" }
-```
-
-#### `show_notification`
-Display a native Windows desktop notification toast/balloon.
-- **Arguments:**
-  - `message` *(string, required)*: Notification body text.
-  - `title` *(string, optional, default: `"Lab-Use-MCP"`)*: Notification title.
-- **Example:**
-```json
-{ "title": "Build Finished", "message": "All unit tests passed successfully!" }
-```
-
----
-
-## 🧪 Testing
-
-Lab-Use-MCP includes a built-in end-to-end test suite that verifies all 35 tools through the standard JSON-RPC 2.0 MCP protocol:
+Lab-Use-MCP includes an automated test runner that verifies every tool through the live JSON-RPC 2.0 protocol:
 
 ```bash
 node test-all-35.mjs
 ```
 
+```text
+--- 1. Initializing MCP Server ---
+Initialized: { name: 'Lab-Use-MCP', version: '1.0.0' }
+
+--- 2. Fetching Tool List ---
+Total tools registered: 35
+[PASS] system_info (6ms)
+[PASS] cursor_position (1ms)
+[PASS] mouse_move (8ms)
+[PASS] mouse_click (1ms)
+[PASS] mouse_scroll (0ms)
+[PASS] mouse_drag (0ms)
+[PASS] inspect_pixel_color (425ms)
+[PASS] set_clipboard (264ms)
+[PASS] get_clipboard (238ms)
+[PASS] list_applications (1ms)
+[PASS] list_windows (1ms)
+[PASS] activate_window (0ms)
+[PASS] activate_application (1ms)
+[PASS] window_layout (0ms)
+[PASS] get_element_at_point (1ms)
+[PASS] read_element (0ms)
+[PASS] set_element_value (0ms)
+[PASS] perform_element_action (1ms)
+[PASS] locate_text_on_screen (514ms)
+[PASS] capture_screen (453ms)
+[PASS] capture_window (795ms)
+[PASS] wait_for_ui (814ms)
+[PASS] powershell_exec (276ms)
+[PASS] terminal_exec (33ms)
+[PASS] process_list (440ms)
+[PASS] process_kill (117ms)
+[PASS] registry_write (261ms)
+[PASS] registry_read (335ms)
+[PASS] registry_delete (254ms)
+[PASS] audio_media_control (510ms)
+[PASS] type_text (0ms)
+[PASS] press_key (1ms)
+[PASS] key_shortcut (0ms)
+[PASS] shell_open (10ms)
+[PASS] show_notification (576ms)
+
+========================================
+SUMMARY: 35 / 35 tools passed tests!
+========================================
+```
+
 ---
 
-## 📄 License
-MIT License. Created by [LabV3](https://github.com/LabV3).
+## 📜 License
+MIT License. Created and maintained by [LabV3](https://github.com/LabV3).

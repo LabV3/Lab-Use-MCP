@@ -26,10 +26,6 @@
 
 ## ✨ Key Highlights
 
-<p align="center">
-  <img src="assets/architecture-banner.jpg" alt="Lab-Use-MCP Native Architecture" width="760" />
-</p>
-
 - **Sub-Millisecond Input Latency:** Direct C++ Win32 hardware simulation (`SendInput`, `GetCursorPos`, `SetCursorPos`, mouse wheel events).
 - **Deep Semantic UI Automation (UIA):** Direct element inspection, value assignment, and action invocation without brittle pixel guessing.
 - **Hardware-Accelerated Vision:** High-speed GDI/PrintWindow desktop and window captures, single-pixel color probing, and Windows OCR.

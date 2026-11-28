@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/hero-banner.png" alt="Lab-Use-MCP Hero Banner" width="820" />
+
 # ⚡ Lab-Use-MCP
 ### High-Performance Native Windows Computer Use MCP Server
 
@@ -46,6 +48,10 @@
 ---
 
 ## ✨ Key Highlights
+
+<p align="center">
+  <img src="assets/architecture-banner.png" alt="Lab-Use-MCP Native Architecture" width="760" />
+</p>
 
 - **Sub-Millisecond Input Latency:** Direct C++ Win32 hardware simulation (`SendInput`, `GetCursorPos`, `SetCursorPos`, mouse wheel events).
 - **Deep Semantic UI Automation (UIA):** Direct element inspection, value assignment, and action invocation without brittle pixel guessing.

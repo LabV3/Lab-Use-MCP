@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero-banner.png" alt="Lab-Use-MCP Hero Banner" width="820" />
+<img src="assets/hero-banner.jpg" alt="Lab-Use-MCP Hero Banner" width="820" />
 
 # ⚡ Lab-Use-MCP
 ### High-Performance Native Windows Computer Use MCP Server
@@ -24,33 +24,10 @@
 
 </div>
 
-## 📑 Table of Contents
-- [✨ Key Highlights](#-key-highlights)
-- [🤖 Supported Platforms](#-supported-platforms)
-- [🚀 Quickstart](#-quickstart)
-  - [Build from Source](#1-build-from-source)
-  - [Global Command Registration](#2-register-as-global-windows-command-optional)
-- [⚙️ Client Configurations](#️-client-configurations)
-- [📖 Tool Reference (35 Tools)](#-tool-reference-35-tools)
-  - [🖱️ 1. Mouse Navigation & Control (5 Tools)](#1-mouse-navigation--control)
-  - [⌨️ 2. Keyboard & Shortcuts (3 Tools)](#2-keyboard--shortcuts)
-  - [🪟 3. Window & Application Management (5 Tools)](#3-window--application-management)
-  - [♿ 4. UI Automation & Accessibility (4 Tools)](#4-ui-automation--accessibility)
-  - [👁️ 5. Vision, Screen & OCR (4 Tools)](#5-vision-screen--ocr)
-  - [⏱️ 6. Synchronization & Wait (1 Tool)](#6-synchronization--wait)
-  - [📋 7. Clipboard Management (2 Tools)](#7-clipboard-management)
-  - [🔊 8. System, Shell & Audio (3 Tools)](#8-system-shell--audio)
-  - [⚡ 9. Process & Shell Execution (4 Tools)](#9-process--shell-execution)
-  - [🗂️ 10. Windows Registry & Notifications (4 Tools)](#10-windows-registry--notifications)
-- [🧪 Testing & Verification](#-testing--verification)
-- [📜 License](#-license)
-
----
-
 ## ✨ Key Highlights
 
 <p align="center">
-  <img src="assets/architecture-banner.png" alt="Lab-Use-MCP Native Architecture" width="760" />
+  <img src="assets/architecture-banner.jpg" alt="Lab-Use-MCP Native Architecture" width="760" />
 </p>
 
 - **Sub-Millisecond Input Latency:** Direct C++ Win32 hardware simulation (`SendInput`, `GetCursorPos`, `SetCursorPos`, mouse wheel events).
